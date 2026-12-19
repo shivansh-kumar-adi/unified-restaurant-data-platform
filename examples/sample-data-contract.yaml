@@ -1,0 +1,27 @@
+# Illustrative Data Contract (Orders Domain)
+domain: orders
+format: parquet
+compression: snappy
+primary_key: order_id
+pii_columns:
+  - customer_phone_hash
+columns:
+  order_id:
+    type: string
+    nullable: false
+    unique: true
+  restaurant_id:
+    type: string
+    nullable: false
+  city:
+    type: string
+    allowed_values: [Bangalore, Mumbai, Delhi, Hyderabad, Pune, Chennai]
+  order_status:
+    type: string
+    allowed_values: [DELIVERED, CANCELLED, IN_TRANSIT]
+  net_payable:
+    type: float64
+    min_value: 0.0
+  data_origin:
+    type: string
+    allowed_values: [synthetic, reference]
