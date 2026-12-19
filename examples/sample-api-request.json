@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/chat/query",
+    "headers": {
+      "Authorization": "Bearer <API_AUTH_TOKEN>",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "question": "Top 10 restaurants by revenue",
+      "session_id": "portfolio-demo"
+    }
+  },
+  "response_shape": {
+    "intent": "analytical",
+    "generated_sql": "SELECT restaurant_name, city, revenue FROM marts.mart_restaurant_performance ORDER BY revenue DESC LIMIT 10",
+    "sql_rows_preview": [
+      {
+        "restaurant_name": "Sample Bistro",
+        "city": "Bangalore",
+        "revenue": 42850.5
+      }
+    ],
+    "citations": [],
+    "warnings": [],
+    "latency_ms": 161,
+    "estimated_cost_usd": 0.0
+  }
+}
