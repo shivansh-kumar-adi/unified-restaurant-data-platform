@@ -1,30 +1,37 @@
 # Unified Restaurant Data Platform
 
-**End-to-End Data Engineering, Analytics & AI Systems**
+**An end-to-end data engineering, analytics and AI platform for restaurant and food-delivery data.**
 
-Dual-target (**DuckDB local/CI** and **AWS S3 + Snowflake cloud**) lakehouse, dimensional warehouse, and hybrid AI copilot platform built with contract-enforced ingestion, Medallion modeling, Write–Audit–Publish (WAP) quality gating, ChromaDB retrieval, and SQLGlot AST-validated Text-to-SQL.
+It ingests 8 operational data domains with schema contracts, models them into a dimensional warehouse (dbt, Medallion layers, SCD Type 2), gates every release with Write–Audit–Publish, and serves the result through a FastAPI backend, a Streamlit dashboard, and a hybrid AI copilot (RAG + safe Text-to-SQL).
 
-> **Disclaimer:** Independent personal engineering project by **Shivansh Kumar**. This project is **not** an official Zomato product and has no affiliation with Zomato. Reference restaurant metadata originates from public third-party educational Kaggle uploads; all customer, menu, order, order-item, payment, and delivery-event operational records are **synthetically generated** (`data_origin = 'synthetic'`). Local execution runs on **DuckDB + ChromaDB** at **$0** cloud or API cost.
+It runs in two modes: **DuckDB + ChromaDB locally at $0**, or **AWS S3 + Snowflake** as the cloud target.
+
+> **Disclaimer:** Independent personal project by **Shivansh Kumar**. It is **not** an official Zomato product and has no affiliation with Zomato. Reference restaurant metadata comes from public third-party educational Kaggle uploads. All customer, menu, order, order-item, payment and delivery-event records are **synthetically generated** (`data_origin = 'synthetic'`).
 
 ---
 
 ## 1. Introduction
 
-Operational food-delivery analytics systems often break down between data engineering and AI serving: schema drift silently corrupts downstream aggregates, Snowflake `COPY INTO` load history expires after 64 days, unverified tables reach BI dashboards before tests run, and naive LLM-to-SQL integrations expose databases to destructive statements or prompt injection.
+Food-delivery analytics tends to break in the gap between data engineering and AI serving:
 
-The **Unified Restaurant Data Platform** addresses these failure modes with a cohesive, observable architecture spanning raw ingestion, a four-zone Parquet lake, dbt Medallion + SCD Type 2 modeling, WAP promotion, Airflow orchestration, incremental AI enrichment, grounded RAG, AST-enforced Text-to-SQL, FastAPI serving, and a four-workspace Streamlit dashboard.
+- schema drift silently corrupts downstream aggregates;
+- Snowflake `COPY INTO` load history expires after 64 days, so old files can be loaded twice;
+- unverified tables reach dashboards before tests have run;
+- naive LLM-to-SQL integrations can run destructive statements or fall to prompt injection.
+
+This project addresses each of these: contract-validated ingestion, a four-zone Parquet lake, dbt Medallion + SCD Type 2 modeling, WAP promotion, Airflow orchestration, incremental AI enrichment, grounded RAG, AST-checked Text-to-SQL, a FastAPI backend and a four-workspace Streamlit dashboard.
 
 ---
 
-## 2. Key Engineering Capabilities
+## 2. Key Features
 
-- **Contract-Validated 8-Domain Ingestion:** Pandera schema validation, PII redaction/salted hashing (`password` stripped on `customers`), SHA-256 manifest deduplication, and dead-letter quarantine routing.
-- **Four-Zone Snappy Parquet Lake:** Strict separation of `raw/`, `validated/`, `quarantine/`, and `curated/` zones across local storage or AWS S3.
-- **Dual-Target Warehouse & Permanent Idempotency:** Runs locally on DuckDB (`$0`) with AWS S3 + Snowflake parity, backed by `meta.file_load_manifest` to close Snowflake's 64-day `COPY INTO` deduplication gap.
-- **Medallion + SCD Type 2 + WAP:** Bronze → Silver (SCD2 history) → `marts_staging` (112 dbt nodes) → atomic promotion to 17 Gold `marts`.
-- **Incremental AI & Grounded RAG:** `NOT EXISTS` incremental review enrichment with SimHash near-duplicate detection, ChromaDB Maximal Marginal Relevance (MMR) retrieval, `<review_context>` XML sandboxing, and `[doc_id]` citations.
-- **AST-Validated Text-to-SQL:** Recursive SQLGlot AST inspection enforcing single-statement `SELECT`-only queries, Gold-layer table allowlisting, automatic `LIMIT` bounds, read-only connections, and `meta.sql_audit_log` telemetry.
-- **Hybrid Query Routing & FastAPI Serving:** Classifies analytical, qualitative, and combined queries; serves 9 REST endpoints with Bearer/`X-API-Key` auth, `GZip` compression, and lazy AI router initialization.
+- **Contract-validated ingestion (8 domains):** Pandera schemas, PII redaction and salted hashing (`password` is dropped on `customers`), SHA-256 manifest deduplication, and dead-letter quarantine for bad rows.
+- **Four-zone Parquet lake:** `raw/`, `validated/`, `quarantine/`, `curated/` on local disk or AWS S3 (Snappy Parquet).
+- **Dual-target warehouse:** DuckDB locally and in CI, Snowflake in the cloud. `meta.file_load_manifest` records file digests permanently, which closes Snowflake's 64-day `COPY INTO` deduplication gap.
+- **Medallion + SCD Type 2 + WAP:** Bronze → Silver (SCD2 history) → `marts_staging` → atomic promotion to 17 Gold marts.
+- **Incremental AI enrichment and grounded RAG:** `NOT EXISTS`-based incremental enrichment, SimHash near-duplicate detection, ChromaDB retrieval with MMR, `<review_context>` XML sandboxing and `[doc_id]` citations.
+- **AST-validated Text-to-SQL:** SQLGlot inspection allows only single-statement `SELECT` on allowlisted Gold tables, with automatic `LIMIT`, read-only connections and full audit logging.
+- **Hybrid query routing and API:** questions are routed to SQL, RAG or both. FastAPI serves 9 endpoints with Bearer / `X-API-Key` auth and GZip.
 
 ---
 
@@ -32,13 +39,13 @@ The **Unified Restaurant Data Platform** addresses these failure modes with a co
 
 | Category | Technologies |
 |---|---|
-| **Ingestion & Data Contracts** | Python 3.11, Pandera, PyArrow / Snappy Parquet |
-| **Data Lake & Warehouse** | Local Filesystem / AWS S3, DuckDB (local/CI), Snowflake (cloud target) |
-| **Modeling & Data Quality** | dbt (`dbt-core`, `dbt-duckdb`), SCD Type 2, Write–Audit–Publish (WAP) |
-| **Orchestration** | Apache Airflow 3.0.x (6 modular DAGs) |
-| **AI, Vector Search & Security** | ChromaDB (MMR), OpenAI API (optional) + deterministic `$0` local fallback, SQLGlot AST, SimHash |
-| **Backend API & Dashboard** | FastAPI, Uvicorn, Pydantic v2, HTTPX, Streamlit, Plotly (`carto-positron` map) |
-| **Testing, Linting & CI/CD** | pytest, Ruff, mypy, Docker Compose, GitHub Actions |
+| **Ingestion & data contracts** | Python 3.11, Pandera, PyArrow / Snappy Parquet |
+| **Data lake & warehouse** | Local filesystem / AWS S3, DuckDB (local/CI), Snowflake (cloud target) |
+| **Modeling & data quality** | dbt (`dbt-core`, `dbt-duckdb`), SCD Type 2, Write–Audit–Publish |
+| **Orchestration** | Apache Airflow 3.0.x (6 DAGs) |
+| **AI, vector search & security** | ChromaDB (MMR), OpenAI API (optional) with a deterministic $0 local fallback, SQLGlot, SimHash |
+| **Backend & dashboard** | FastAPI, Uvicorn, Pydantic v2, HTTPX, Streamlit, Plotly (`carto-positron` map) |
+| **Testing & CI/CD** | pytest, Ruff, mypy, Docker Compose, GitHub Actions |
 
 ---
 
@@ -46,9 +53,9 @@ The **Unified Restaurant Data Platform** addresses these failure modes with a co
 
 ![System Architecture](architecture/system-architecture.png)
 
-*Additional architecture views:* [architecture/system-architecture.svg](architecture/system-architecture.svg) · [architecture/data-flow.png](architecture/data-flow.png)
+*Other views:* [system-architecture.svg](architecture/system-architecture.svg) · [data-flow.png](architecture/data-flow.png)
 
-The platform enforces a unidirectional flow from 8 raw operational domains into a four-zone data lake, Medallion warehouse layers, and WAP-gated Gold marts before serving BI and AI consumers, with **Governance & Quality**, **Security & Privacy**, and **Observability & FinOps** operating as cross-cutting layers. For full details, see [docs/architecture.md](docs/architecture.md).
+Data flows one way: 8 raw domains → four-zone lake → Medallion warehouse layers → WAP-gated Gold marts → BI and AI consumers. Three concerns cut across every layer: **Governance & Quality**, **Security & Privacy**, and **Observability & FinOps**. Details are in [docs/architecture.md](docs/architecture.md).
 
 ---
 
@@ -56,184 +63,195 @@ The platform enforces a unidirectional flow from 8 raw operational domains into 
 
 ![Data Flow](architecture/data-flow.png)
 
-The ingestion pipeline processes **8 domains**: `restaurants`, `menus`, `reviews`, `customers`, `orders`, `order_items`, `payments`, and `delivery_events`.
+The ingestion pipeline handles 8 domains: `restaurants`, `menus`, `reviews`, `customers`, `orders`, `order_items`, `payments` and `delivery_events`.
 
-- **Validation & Quarantine:** Every batch is checked against Pandera contracts. Invalid rows are isolated into `quarantine/` with structured error metadata rather than failing the entire batch.
-- **PII Scrubbing:** Passwords are dropped at ingestion; identity/contact tokens are redacted or salted using `PII_HASH_SALT`.
-- **Audited Batch Metrics:** **10,813** raw records processed → **10,786** valid loaded, **22** quarantined, **5** duplicate records dropped, and **75** PII tokens redacted.
+- **Validation and quarantine:** each batch is checked against Pandera contracts. Invalid rows go to `quarantine/` with structured error metadata, so one bad row never fails the whole batch.
+- **PII handling:** passwords are dropped at ingestion; identity and contact tokens are redacted or hashed with `PII_HASH_SALT`.
+- **Audited batch:** 10,813 raw records → 10,786 loaded, 22 quarantined, 5 duplicates dropped. 75 PII tokens were redacted along the way.
 
-See [docs/data-engineering.md](docs/data-engineering.md) and [examples/sample-data-contract.yaml](examples/sample-data-contract.yaml).
+Related: [docs/data-engineering.md](docs/data-engineering.md), [examples/sample-data-contract.yaml](examples/sample-data-contract.yaml).
 
 ---
 
 ## 6. Data Lake and Warehouse Design
 
-- **Four-Zone Data Lake:** `raw/` (immutable landing + SHA-256 fingerprint) → `validated/` (contract-checked, PII-scrubbed) → `quarantine/` (dead-letter Parquet) → `curated/` (partitioned Snappy Parquet; **47 Parquet files** in the audited lake).
-- **Dual-Target Warehouse:** Uses **DuckDB** (`data/zomato_local.duckdb`) for `$0` local/CI execution while maintaining DDL and role parity (`ROLE_INGEST`, `ROLE_TRANSFORM`, `ROLE_AI_READONLY`) for **Snowflake + AWS S3**.
-- **Permanent Load Idempotency:** `meta.file_load_manifest` permanently records ingested file SHA-256 digests so files are never double-loaded even beyond Snowflake's 64-day `COPY INTO` metadata retention window.
+- **Lake zones:** `raw/` (immutable landing, SHA-256 fingerprint) → `validated/` (contract-checked, PII-scrubbed) → `quarantine/` (dead-letter Parquet) → `curated/` (date-partitioned Snappy Parquet, 47 files in the audited lake).
+- **Warehouse targets:** DuckDB (`data/zomato_local.duckdb`) for local and CI runs, with matching DDL and roles (`ROLE_INGEST`, `ROLE_TRANSFORM`, `ROLE_AI_READONLY`) for Snowflake + S3.
+- **Load idempotency:** `meta.file_load_manifest` stores the SHA-256 of every ingested file, so a file is never loaded twice, even after Snowflake's 64-day `COPY INTO` history expires.
 
-See [docs/data-warehouse.md](docs/data-warehouse.md).
+Related: [docs/data-warehouse.md](docs/data-warehouse.md).
 
 ---
 
 ## 7. dbt Transformations and Data Modeling
 
-The dbt layer transforms Bronze tables into a dimensional star schema and pre-computed analytical marts:
+dbt turns Bronze tables into a star schema and pre-computed marts:
 
-- **Bronze:** Raw typed warehouse ingestion.
-- **Silver & SCD Type 2:** Deduplicated entities and `dim_restaurants` SCD Type 2 snapshots (`is_current`, `valid_from`, `valid_to`), verified at **0** duplicate `is_current = true` IDs.
-- **Marts Staging (`marts_staging`) → Gold (`marts`):** **112 dbt nodes** execute and pass tests in `marts_staging` before atomic WAP promotion to **17 Gold tables** (`fct_orders`, `dim_restaurants`, `mart_daily_city_revenue`, `mart_restaurant_performance`, `mart_review_insights`, `mart_delivery_sla`, and supporting marts).
+- **Bronze:** raw, typed warehouse tables.
+- **Silver and SCD Type 2:** deduplicated entities, plus `dim_restaurants` history (`is_current`, `valid_from`, `valid_to`). Verified: 0 restaurant IDs with more than one `is_current = true` row.
+- **`marts_staging` → Gold (`marts`):** all 112 dbt nodes run and pass tests in `marts_staging`, then the result is atomically promoted to 17 Gold tables, including `fct_orders`, `dim_restaurants`, `mart_daily_city_revenue`, `mart_restaurant_performance`, `mart_review_insights` and `mart_delivery_sla`.
 
-See [examples/sample-dbt-model.sql](examples/sample-dbt-model.sql).
+Related: [examples/sample-dbt-model.sql](examples/sample-dbt-model.sql).
 
 ---
 
-## 8. Airflow Orchestration and Reliability
+## 8. Airflow Orchestration
 
-Six modular **Airflow 3.0.x** DAGs (`01_ingest_validate_lake` through `06_observability_and_cost`) coordinate ingestion, warehouse loading, dbt WAP promotion, AI enrichment, ChromaDB vector sync, and observability/cost telemetry. Each DAG configures retries, exponential backoff, execution timeouts, and failure alert webhooks.
+Six Airflow 3.0.x DAGs (`01_ingest_validate_lake` to `06_observability_and_cost`) cover ingestion, warehouse loading, dbt WAP promotion, AI enrichment, ChromaDB sync, and observability/cost telemetry. Each has retries, exponential backoff, execution timeouts and failure webhooks.
 
-See [examples/sample-airflow-workflow.py](examples/sample-airflow-workflow.py).
+Related: [examples/sample-airflow-workflow.py](examples/sample-airflow-workflow.py).
 
 ---
 
 ## 9. AI and Review Intelligence
 
-- **Incremental Enrichment:** Queries unenriched records via `NOT EXISTS` against `ai.review_enriched` so previously enriched reviews are skipped (**246 reviews enriched**).
-- **Structured Extraction & Dedup:** Extracts sentiment labels, complaint categories, and **SimHash** near-duplicate fingerprints after PII scrubbing.
-- **Cost-Controlled Dual Inference:** Supports OpenAI structured outputs (`gpt-4o-mini`) when `OPENAI_API_KEY` is configured and falls back deterministically to a local **`$0`** inference path otherwise. Token counts and USD spend are logged to `meta.ai_cost_log` under `OPENAI_MAX_COST_PER_RUN_USD` and `OPENAI_MONTHLY_BUDGET_USD=5.00`.
+- **Incremental enrichment:** only reviews missing from `ai.review_enriched` are processed (`NOT EXISTS`), so reruns skip finished work. 246 reviews are enriched.
+- **Extraction and dedup:** sentiment label, complaint category and a SimHash fingerprint for near-duplicates, all computed after PII scrubbing.
+- **Dual inference path with cost control:** OpenAI structured outputs (`gpt-4o-mini`) when `OPENAI_API_KEY` is set, otherwise a deterministic local path at $0. Token counts and USD cost go to `meta.ai_cost_log`, capped by `OPENAI_MAX_COST_PER_RUN_USD` and a `$5.00` monthly budget (`OPENAI_MONTHLY_BUDGET_USD`).
 
-See [docs/ai-and-rag.md](docs/ai-and-rag.md).
+Related: [docs/ai-and-rag.md](docs/ai-and-rag.md).
 
 ---
 
 ## 10. RAG Architecture
 
-- **Vector Store:** **246 enriched reviews** indexed in **ChromaDB** with metadata filters (`city`, `sentiment_label`, `complaint_category`, `data_origin`).
-- **Retrieval & Grounding:** Uses **Maximal Marginal Relevance (MMR)** for diverse evidence selection, wraps retrieved excerpts inside `<review_context>` XML delimiters to isolate untrusted review text from system instructions, and requires `[doc_id]` source citations.
-- **Hybrid Query Router:** Routes user questions across **Analytical** (SQL), **Qualitative** (RAG), and **Combined** (SQL + RAG synthesis) execution paths (**91.7%** router accuracy in offline evals).
+- **Vector store:** the 246 enriched reviews are indexed in ChromaDB with metadata filters (`city`, `sentiment_label`, `complaint_category`, `data_origin`).
+- **Retrieval and grounding:** MMR picks diverse evidence. Retrieved text is wrapped in `<review_context>` XML so untrusted review content stays separate from system instructions, and answers must cite `[doc_id]`.
+- **Hybrid router:** sends each question down an **Analytical** (SQL), **Qualitative** (RAG) or **Combined** path. Router accuracy is 91.7% on the offline eval set.
 
 ---
 
-## 11. Secure Text-to-SQL Implementation
+## 11. Secure Text-to-SQL
 
-All LLM- or fallback-generated SQL passes through a deterministic **SQLGlot AST** gate before execution:
+Every generated query (LLM or fallback) must pass a SQLGlot AST check before it runs:
 
-1. **Single-Statement `SELECT` Only:** Rejects DDL, DML (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`), `PRAGMA`, `COPY`, `ATTACH`, and multi-statement payloads.
-2. **Recursive Table Allowlisting:** Inspects CTEs, subqueries, and joins against `config/allowed_sql_tables.yaml` (Gold `marts` only; Bronze, Silver, and `meta.*` tables are blocked).
-3. **Query Bounds & Read-Only Connection:** Enforces row `LIMIT` bounds and executes on a read-only DuckDB connection.
-4. **Full Auditability:** Logs allowed and blocked attempts to `meta.sql_audit_log` (**100.0%** unsafe SQL block rate).
+1. **Single `SELECT` only.** DDL, DML (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`), `PRAGMA`, `COPY`, `ATTACH` and multi-statement input are rejected.
+2. **Table allowlist, checked recursively** through CTEs, subqueries and joins against `config/allowed_sql_tables.yaml`. Only Gold `marts` tables are allowed; Bronze, Silver and `meta.*` are blocked.
+3. **Bounded and read-only.** A row `LIMIT` is enforced and the query runs on a read-only DuckDB connection.
+4. **Audited.** Allowed and blocked attempts are written to `meta.sql_audit_log`. Unsafe-SQL block rate on the offline eval set: 100%.
 
-See [docs/text-to-sql-security.md](docs/text-to-sql-security.md).
+Related: [docs/text-to-sql-security.md](docs/text-to-sql-security.md).
 
 ---
 
 ## 12. FastAPI Backend
 
-The REST API exposes 9 endpoints (`/health`, `/ready`, `/api/v1/kpis/overview`, `/api/v1/restaurants/top`, `/api/v1/reviews/insights`, `/api/v1/governance/quality`, `/api/v1/analytics/command-centre`, `/api/v1/analytics/city-intelligence`, `/api/v1/chat/query`).
+Nine endpoints: `/health`, `/ready`, `/api/v1/kpis/overview`, `/api/v1/restaurants/top`, `/api/v1/reviews/insights`, `/api/v1/governance/quality`, `/api/v1/analytics/command-centre`, `/api/v1/analytics/city-intelligence`, `/api/v1/chat/query`.
 
-- **Security:** Constant-time `hmac.compare_digest` Bearer / `X-API-Key` authentication, strict Pydantic v2 input caps (`<= 500` chars), Request-ID correlation headers, and sanitized error handlers.
-- **Startup & Transport Optimization:** Lazy-imports the Hybrid AI router inside `/api/v1/chat/query` (deferring `chromadb` from server startup) and applies `GZipMiddleware(minimum_size=1024)`.
+- **Security:** Bearer / `X-API-Key` auth using constant-time `hmac.compare_digest`, Pydantic v2 input limits (500 characters max), Request-ID headers, and sanitized error responses.
+- **Startup and transport:** the hybrid AI router (and `chromadb`) is imported lazily on the first `/api/v1/chat/query` call, keeping server startup fast. `GZipMiddleware(minimum_size=1024)` shrinks responses.
 
-See [examples/sample-api-request.json](examples/sample-api-request.json).
+Related: [examples/sample-api-request.json](examples/sample-api-request.json).
 
 ---
 
-## 13. Streamlit Analytics Dashboard
+## 13. Streamlit Dashboard
 
-The frontend delivers four focused workspaces backed by `@st.cache_data` (30s TTL for analytics, 10s for `/health`, scoped by auth token digest) and `@st.fragment` isolation to prevent full-script reruns on interactive controls.
-
-## Dashboard Preview
+Four workspaces, using `@st.cache_data` (30 s TTL for analytics, 10 s for `/health`, keyed by auth-token digest) and `@st.fragment` so interactive controls don't rerun the whole script.
 
 ### Command Centre
 ![Command Centre](screenshots/command-centre.png)
-*Dark obsidian enterprise telemetry displaying executive KPIs, dual-axis Order & GMV velocity (non-negative order axis), Payment Rails donut breakdown, Day × Hour demand matrix, and Pipeline Events.*
+*Executive KPIs, dual-axis order and GMV trend, payment-rails donut, day × hour demand matrix, and pipeline events.*
 
 ### City Intelligence
 ![City Intelligence](screenshots/city-intelligence.png)
-*Light `carto-positron` spatial workspace with blue delivery/revenue/SLA overlays, weekday and hourly delivery-time distributions, and locality-level hotspot aggregation.*
+*`carto-positron` map with delivery, revenue and SLA overlays, weekday and hourly delivery-time distributions, and locality hotspots.*
 
 ### AI & Review Intelligence
 ![AI & Review Intelligence](screenshots/ai-review-intelligence.png)
-*Hybrid AI Copilot executing an analytical query (`Path: ANALYTICAL`, `179 ms`, `$0.000000`) with an AST-validated SQL preview, full-width Gold-mart results, and review sentiment/complaint breakdowns.*
+*Copilot answering an analytical query (`Path: ANALYTICAL`, 179 ms, $0.000000) with the validated SQL, Gold-mart results, and sentiment/complaint breakdowns.*
 
 ### Platform Observability
 ![Platform Observability](screenshots/platform-observability.png)
-*Operational governance console tracking the composite DQ score (`99.93 / 100`, `112/112` dbt nodes), pipeline run history, AI token/cost telemetry, and the Text-to-SQL security audit trail.*
+*Data-quality score (99.93 / 100, 112/112 dbt nodes passing), pipeline run history, AI token/cost telemetry, and the Text-to-SQL audit trail.*
 
 ---
 
 ## 14. Governance, Security and Observability
 
-- **Write–Audit–Publish (WAP):** Gold tables are built in `marts_staging`, audited by 112 dbt tests and cross-layer reconciliation checks, and atomically promoted to `marts` (**99.93/100** DQ score).
-- **Honest Data Freshness:** The top telemetry bar explicitly separates **Latest Data Date**, **Last Successful Run**, and **Refreshed** timestamps so historical batch data is never presented as real-time streaming.
+- **Write–Audit–Publish:** Gold tables are built in `marts_staging`, audited by the 112 dbt nodes plus cross-layer reconciliation checks, and only then atomically promoted to `marts`. Composite DQ score: 99.93 / 100.
+- **Freshness labels that don't mislead:** the top bar shows **Latest Data Date**, **Last Successful Run** and **Refreshed** separately, so batch data is never presented as real-time.
 
-See [docs/governance-and-quality.md](docs/governance-and-quality.md).
+Related: [docs/governance-and-quality.md](docs/governance-and-quality.md).
 
 ---
 
-## 15. Performance Engineering and Verified Benchmarks
+## 15. Performance
 
-Measured on local Windows (`127.0.0.1`, DuckDB + ChromaDB) at frozen commit `edf6ffb`:
+Measured locally on Windows (`127.0.0.1`, DuckDB + ChromaDB) at commit `edf6ffb`:
 
-| Metric | Before Optimization | After Optimization (`edf6ffb`) | Impact |
+| Metric | Before | After | Change |
 |---|---|---|---|
-| FastAPI cold import (`src.api.main`) | `4,793.60 ms` | **`819.95 ms`** | **5.85× faster** (`chromadb` deferred) |
-| Uvicorn cold boot (to `/health` `200`) | `2,266.90 ms` | **`1,046.09 ms`** | **2.17× faster** |
-| `/api/v1/analytics/city-intelligence` wire size | `37,224 B` | **`5,636 B`** (`gzip`) | **84.9% smaller** |
-| `/api/v1/reviews/insights` wire size | `7,727 B` | **`986 B`** (`gzip`) | **87.2% smaller** |
-| `/api/v1/analytics/command-centre` wire size | `6,597 B` | **`1,006 B`** (`gzip`) | **84.8% smaller** |
-| Streamlit `AppTest` Command Centre warm rerun | `212.54 ms` | **`100.27 ms`** | **2.12× faster** |
-| Streamlit `AppTest` AI sample query select | `149.37 ms` | **`91.47 ms`** | **1.63× faster** |
+| FastAPI cold import (`src.api.main`) | 4,793.60 ms | 819.95 ms | 5.85× faster (`chromadb` deferred) |
+| Uvicorn cold boot (to `/health` 200) | 2,266.90 ms | 1,046.09 ms | 2.17× faster |
+| `city-intelligence` response size | 37,224 B | 5,636 B (gzip) | 84.9% smaller |
+| `reviews/insights` response size | 7,727 B | 986 B (gzip) | 87.2% smaller |
+| `command-centre` response size | 6,597 B | 1,006 B (gzip) | 84.8% smaller |
+| Streamlit `AppTest`: Command Centre warm rerun | 212.54 ms | 100.27 ms | 2.12× faster |
+| Streamlit `AppTest`: AI sample query select | 149.37 ms | 91.47 ms | 1.63× faster |
 
-**Idle Warm API P50 Latencies:** `/health` (`24.54 ms`), `/api/v1/kpis/overview` (`26.71 ms`), `/api/v1/analytics/command-centre` (`28.72 ms`), `/api/v1/analytics/city-intelligence` (`32.51 ms`), `/api/v1/reviews/insights` (`23.82 ms`), `/api/v1/governance/quality` (`24.37 ms`), `/api/v1/restaurants/top?limit=12` (`25.03 ms`), `/api/v1/chat/query` (`161.75 ms` warm P50 after `1,085.19 ms` first lazy-import call).
+**Warm API P50 latency (idle):**
 
-See [docs/performance.md](docs/performance.md).
-
----
-
-## 16. Testing and Evaluation Results
-
-| Check / Suite | Result |
+| Endpoint | P50 |
 |---|---|
-| Full `pytest` suite (`tests/unit`, `tests/security`, `tests/integration`) | **50 passed** |
-| Isolated `unit` + `security` `pytest` run | **47 passed** |
-| `ruff check` & `ruff format --check` | **Passed** (`44` files formatted) |
-| `mypy src` | **Passed** (`33` source files, `0` issues) |
-| `py_compile` (`frontend/styles.py`, `frontend/app.py`) | **Passed** |
-| Offline Eval — Hybrid Router Accuracy | **91.7%** |
-| Offline Eval — Enrichment Sentiment Accuracy | **83.3%** |
-| Offline Eval — Enrichment Complaint Classification | **100.0%** |
-| Offline Eval — Unsafe SQL Block Rate | **100.0%** |
+| `/health` | 24.54 ms |
+| `/api/v1/kpis/overview` | 26.71 ms |
+| `/api/v1/analytics/command-centre` | 28.72 ms |
+| `/api/v1/analytics/city-intelligence` | 32.51 ms |
+| `/api/v1/reviews/insights` | 23.82 ms |
+| `/api/v1/governance/quality` | 24.37 ms |
+| `/api/v1/restaurants/top?limit=12` | 25.03 ms |
+| `/api/v1/chat/query` | 161.75 ms (first call 1,085.19 ms due to lazy import) |
 
-See [docs/testing-and-evaluation.md](docs/testing-and-evaluation.md) and [metrics/verified-results.md](metrics/verified-results.md).
+Related: [docs/performance.md](docs/performance.md).
 
 ---
 
-## 17. Local Setup Overview
+## 16. Testing and Evaluation
 
-This public showcase repository omits the private application source code (`src/`, `frontend/`, `airflow/`, `dbt_zomato/`). In the full private codebase, the entire stack executes locally at **$0** cost via:
+| Check | Result |
+|---|---|
+| Full `pytest` (`unit`, `security`, `integration`) | 50 passed |
+| `unit` + `security` only | 47 passed |
+| `ruff check` / `ruff format --check` | Passed (44 files) |
+| `mypy src` | Passed (33 files, 0 issues) |
+| `py_compile` on `frontend/styles.py`, `frontend/app.py` | Passed |
+| Hybrid router accuracy (offline eval) | 91.7% |
+| Enrichment sentiment accuracy (offline eval) | 83.3% |
+| Enrichment complaint classification (offline eval) | 100.0% |
+| Unsafe SQL block rate (offline eval) | 100.0% |
+
+Related: [docs/testing-and-evaluation.md](docs/testing-and-evaluation.md), [metrics/verified-results.md](metrics/verified-results.md).
+
+---
+
+## 17. Local Setup
+
+This public showcase repo does not include the private application source (`src/`, `frontend/`, `airflow/`, `dbt_zomato/`). In the full private codebase, the stack runs locally at $0:
+
 1. `python -m src.warehouse.local_pipeline_runner --days 5 --restaurants 120 --customers 600 --orders-per-day 180`
-2. Incremental review enrichment + ChromaDB embedding sync (`ai.review_enriched` + `chroma_data/`)
+2. Incremental review enrichment and ChromaDB sync (`ai.review_enriched`, `chroma_data/`)
 3. `uvicorn src.api.main:app --host 127.0.0.1 --port 8000` and `streamlit run frontend/app.py`
 
-See [docs/local-setup-overview.md](docs/local-setup-overview.md).
+Related: [docs/local-setup-overview.md](docs/local-setup-overview.md).
 
 ---
 
-## 18. Project Limitations and Honest Engineering Notes
+## 18. Limitations
 
-- **Browser-Level Timing Unmeasured:** Headless Chromium CDP performance profiling timed out before initial DOM selectors mounted; server-side Streamlit `AppTest` and FastAPI benchmarks are verified, while client-side DOM rendering and live `carto-positron` map-tile timings remain unmeasured.
-- **Synthetic Demo Scale:** Local benchmarks reflect single-node DuckDB + ChromaDB demo volumes (`990` orders, `120` active restaurants, `246` reviews) rather than multi-terabyte cloud production clusters.
-- **Cloud & Live LLM Targets:** Snowflake, AWS S3, and OpenAI paths are implemented and unit-tested; end-to-end verification ran on the local `$0` deterministic stack.
+- **Browser-side timing not measured.** Headless Chromium profiling timed out before the page mounted. Server-side Streamlit `AppTest` and FastAPI numbers are verified; client-side rendering and map-tile load times are not.
+- **Small synthetic scale.** Benchmarks come from a single-node demo (990 orders, 120 restaurants, 246 reviews), not production-scale data.
+- **Cloud and live-LLM paths not run end to end.** Snowflake, S3 and OpenAI code paths are implemented and unit-tested, but full end-to-end verification was done on the local $0 stack.
 
-See [docs/limitations.md](docs/limitations.md).
+Related: [docs/limitations.md](docs/limitations.md).
 
 ---
 
-## 19. Author Information
+## 19. Author
 
-- **Author:** Shivansh Kumar
-- **Personal Website:** [https://shivanshonline.in](https://shivanshonline.in)
-- **Portfolio:** [https://portfolio.shivanshonline.in](https://portfolio.shivanshonline.in)
-- **LinkedIn:** [https://www.linkedin.com/in/shivansh-kumar-adi](https://www.linkedin.com/in/shivansh-kumar-adi)
-- **GitHub:** [https://github.com/shivansh-kumar-adi/unified-restaurant-data-platform](https://github.com/shivansh-kumar-adi/unified-restaurant-data-platform)
+**Shivansh Kumar**
+
+- Website: [shivanshonline.in](https://shivanshonline.in)
+- Portfolio: [portfolio.shivanshonline.in](https://portfolio.shivanshonline.in)
+- LinkedIn: [shivansh-kumar-adi](https://www.linkedin.com/in/shivansh-kumar-adi)
+- GitHub: [shivansh-kumar-adi/unified-restaurant-data-platform](https://github.com/shivansh-kumar-adi/unified-restaurant-data-platform)
