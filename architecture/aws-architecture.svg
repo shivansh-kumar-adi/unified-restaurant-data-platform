@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 830" width="1400" height="830" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="830" fill="#ffffff"/>
+
+  <text x="700" y="38" text-anchor="middle" font-size="26" font-weight="700" fill="#111827">AWS Deployment Architecture</text>
+  <text x="700" y="62" text-anchor="middle" font-size="14" fill="#6b7280">Unified Restaurant Data Platform: EC2, S3, IAM, CloudWatch, ECR</text>
+
+  <!-- AWS cloud boundary -->
+  <rect x="280" y="84" width="1080" height="710" rx="10" fill="#fafafa" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="298" y="108" font-size="15" font-weight="700" fill="#4b5563">AWS Cloud</text>
+
+  <!-- Outside: data sources -->
+  <rect x="40" y="120" width="200" height="70" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="140" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">Data Sources</text>
+  <text x="140" y="168" text-anchor="middle" font-size="12" fill="#4b5563">8 operational domains</text>
+
+  <!-- Outside: users -->
+  <rect x="40" y="395" width="200" height="70" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="140" y="423" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">Users / Browser</text>
+  <text x="140" y="443" text-anchor="middle" font-size="12" fill="#4b5563">Dashboard + API clients</text>
+
+  <!-- Outside: CI -->
+  <rect x="40" y="625" width="200" height="70" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="140" y="653" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">GitHub Actions</text>
+  <text x="140" y="673" text-anchor="middle" font-size="12" fill="#4b5563">Build Docker image</text>
+
+  <!-- EC2 -->
+  <rect x="320" y="130" width="500" height="470" rx="10" fill="#fff7ed" stroke="#ED7100" stroke-width="2.5"/>
+  <text x="340" y="156" font-size="16" font-weight="700" fill="#c2410c">Amazon EC2 (Docker Compose)</text>
+
+  <rect x="350" y="180" width="200" height="60" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="450" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Ingestion</text>
+  <text x="450" y="226" text-anchor="middle" font-size="12" fill="#4b5563">Pandera + PII scrub</text>
+
+  <rect x="590" y="180" width="200" height="60" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="690" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Airflow</text>
+  <text x="690" y="226" text-anchor="middle" font-size="12" fill="#4b5563">6 DAGs, retries, alerts</text>
+
+  <rect x="350" y="280" width="200" height="60" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="450" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">dbt</text>
+  <text x="450" y="326" text-anchor="middle" font-size="12" fill="#4b5563">Medallion + WAP</text>
+
+  <rect x="590" y="280" width="200" height="60" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="690" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">AI Enrichment + RAG</text>
+  <text x="690" y="326" text-anchor="middle" font-size="12" fill="#4b5563">SimHash, ChromaDB MMR</text>
+
+  <rect x="350" y="400" width="200" height="60" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="450" y="426" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">FastAPI</text>
+  <text x="450" y="446" text-anchor="middle" font-size="12" fill="#4b5563">Auth + AST Text-to-SQL</text>
+
+  <rect x="590" y="400" width="200" height="60" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="690" y="426" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">Streamlit</text>
+  <text x="690" y="446" text-anchor="middle" font-size="12" fill="#4b5563">4-workspace dashboard</text>
+
+  <rect x="350" y="500" width="440" height="60" rx="8" fill="#ffffff" stroke="#ED7100" stroke-width="1.5"/>
+  <text x="570" y="526" text-anchor="middle" font-size="14" font-weight="700" fill="#111827">DuckDB + ChromaDB</text>
+  <text x="570" y="546" text-anchor="middle" font-size="12" fill="#4b5563">Local warehouse and vector store on EC2 volumes</text>
+
+  <!-- S3 -->
+  <rect x="940" y="130" width="380" height="200" rx="10" fill="#f0fdf4" stroke="#3F8624" stroke-width="2.5"/>
+  <text x="960" y="156" font-size="16" font-weight="700" fill="#2f6b1b">Amazon S3: Data Lake</text>
+  <text x="960" y="174" font-size="12" fill="#4b5563">Snappy Parquet</text>
+  <rect x="960" y="190" width="170" height="50" rx="8" fill="#ffffff" stroke="#3F8624" stroke-width="1.5"/>
+  <text x="1045" y="220" text-anchor="middle" font-size="14" fill="#111827">raw/</text>
+  <rect x="1150" y="190" width="150" height="50" rx="8" fill="#ffffff" stroke="#3F8624" stroke-width="1.5"/>
+  <text x="1225" y="220" text-anchor="middle" font-size="14" fill="#111827">validated/</text>
+  <rect x="960" y="256" width="170" height="50" rx="8" fill="#ffffff" stroke="#3F8624" stroke-width="1.5"/>
+  <text x="1045" y="286" text-anchor="middle" font-size="14" fill="#111827">quarantine/</text>
+  <rect x="1150" y="256" width="150" height="50" rx="8" fill="#ffffff" stroke="#3F8624" stroke-width="1.5"/>
+  <text x="1225" y="286" text-anchor="middle" font-size="14" fill="#111827">curated/</text>
+
+  <!-- Warehouse -->
+  <rect x="940" y="400" width="380" height="80" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="1130" y="432" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">Warehouse (Snowflake / DuckDB)</text>
+  <text x="1130" y="454" text-anchor="middle" font-size="12" fill="#4b5563">Bronze, Silver (SCD2), Gold marts (17)</text>
+
+  <!-- CloudWatch -->
+  <rect x="940" y="540" width="380" height="70" rx="10" fill="#fdf2f8" stroke="#E7157B" stroke-width="2.5"/>
+  <text x="1130" y="570" text-anchor="middle" font-size="16" font-weight="700" fill="#be185d">Amazon CloudWatch</text>
+  <text x="1130" y="591" text-anchor="middle" font-size="12" fill="#4b5563">Logs and monitoring</text>
+
+  <!-- ECR -->
+  <rect x="460" y="632" width="220" height="56" rx="10" fill="#fff7ed" stroke="#ED7100" stroke-width="2.5"/>
+  <text x="570" y="656" text-anchor="middle" font-size="15" font-weight="700" fill="#c2410c">Amazon ECR</text>
+  <text x="570" y="675" text-anchor="middle" font-size="12" fill="#4b5563">Docker image registry</text>
+
+  <!-- IAM band -->
+  <rect x="320" y="720" width="1000" height="50" rx="10" fill="#fef2f2" stroke="#DD344C" stroke-width="2.5"/>
+  <text x="820" y="742" text-anchor="middle" font-size="15" font-weight="700" fill="#b91c1c">AWS IAM</text>
+  <text x="820" y="760" text-anchor="middle" font-size="12" fill="#4b5563">Least-privilege roles and policies for EC2, S3 access, and the read-only AI role</text>
+
+  <!-- Arrows -->
+  <!-- sources to ingestion -->
+  <path d="M240,155 H290 V210 H350" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- users to fastapi -->
+  <path d="M240,430 H350" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="315" y="420" text-anchor="middle" font-size="11" fill="#4b5563">HTTPS</text>
+  <!-- EC2 to S3 -->
+  <path d="M820,230 H940" fill="none" stroke="#374151" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="880" y="220" text-anchor="middle" font-size="11" fill="#4b5563">Parquet</text>
+  <!-- S3 to warehouse -->
+  <path d="M1130,330 V400" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1140" y="370" font-size="11" fill="#4b5563">load (manifest-deduped)</text>
+  <!-- EC2 to warehouse -->
+  <path d="M820,440 H940" fill="none" stroke="#374151" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="880" y="430" text-anchor="middle" font-size="11" fill="#4b5563">dbt / queries</text>
+  <!-- EC2 to CloudWatch -->
+  <path d="M820,575 H940" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="880" y="565" text-anchor="middle" font-size="11" fill="#4b5563">logs</text>
+  <!-- ECR to EC2 -->
+  <path d="M570,632 V600" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="582" y="618" font-size="11" fill="#4b5563">pull image</text>
+  <!-- CI to ECR -->
+  <path d="M240,660 H460" fill="none" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="350" y="650" text-anchor="middle" font-size="11" fill="#4b5563">push image</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyOTY4Yjk0OS1iYzc5LTRlZjAtODFjZS02NDBkNGM4MmQ5OWQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAUbhuWpffM3HReSTE1yflgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiYjUwN2RlYy0yMTAwLTQyMWQtODY2My1hMDVlMWJjNTM5ZjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNorPxTgvIF1y7iOGK1v0ZJegAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggnSWHE7T9SZu9IiLNLowLJgsmfMZHnAIALZoIYVXx5GykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHiv7wR+cOdWhRtzfMyt3IMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJU1t5Acnkt9jAvId+Q1MXrP+yvMcv26ZmKcfP1sjX6dZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSKHZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjI5NjhiOTQ5LWJjNzktNGVmMC04MWNlLTY0MGQ0YzgyZDk5ZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQ4NjhhM2FiLTkyNTItNDVjNC1iMzE2LTVkMDQ4OTFjYzE0OXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCdJYcTtP1Jm70iIs0ujAsmCyZ8xkecAgAtmghhVfHkbKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg8jKTY95/p8pax/JFBlvmicOCF6WUNyQGG9KP4rxezfaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggrGiLqkBzvg0WQXaWeBPDU8k5ql5+NzeGNR9OUViabi90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQElR6dGBBz/BiExA9q5Up4qtakGQzqMXgc2KFSkc24ikk9u7rFJRgjRu2x5mf07KAw23HAX0jWc+bcyDAjDCpxY=</c2pa:manifest></metadata></svg>
