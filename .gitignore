@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.duckdb
+*.duckdb.wal
+chroma_data/
+data/
+.DS_Store
+Thumbs.db
