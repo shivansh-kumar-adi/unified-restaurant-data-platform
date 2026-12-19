@@ -8,6 +8,15 @@ It runs in two modes: **DuckDB + ChromaDB locally at $0**, or **AWS S3 + Snowfla
 
 > **Disclaimer:** Independent personal project by **Shivansh Kumar**. It is **not** an official Zomato product and has no affiliation with Zomato. Reference restaurant metadata comes from public third-party educational Kaggle uploads. All customer, menu, order, order-item, payment and delivery-event records are **synthetically generated** (`data_origin = 'synthetic'`).
 
+### Highlights
+
+| | |
+|---|---|
+| **8** data domains ingested with Pandera contracts | **112** dbt nodes passing before every Gold promotion |
+| **17** Gold marts, promoted atomically via WAP | **99.93 / 100** composite data-quality score |
+| **100%** unsafe SQL blocked (AST-validated Text-to-SQL) | **5.85×** faster API cold import after lazy loading |
+| **$0** to run locally (DuckDB + ChromaDB) | **AWS-ready:** S3 lake, EC2 + Docker, IAM, CloudWatch, ECR |
+
 ---
 
 ## 1. Introduction
@@ -32,6 +41,7 @@ This project addresses each of these: contract-validated ingestion, a four-zone 
 - **Incremental AI enrichment and grounded RAG:** `NOT EXISTS`-based incremental enrichment, SimHash near-duplicate detection, ChromaDB retrieval with MMR, `<review_context>` XML sandboxing and `[doc_id]` citations.
 - **AST-validated Text-to-SQL:** SQLGlot inspection allows only single-statement `SELECT` on allowlisted Gold tables, with automatic `LIMIT`, read-only connections and full audit logging.
 - **Hybrid query routing and API:** questions are routed to SQL, RAG or both. FastAPI serves 9 endpoints with Bearer / `X-API-Key` auth and GZip.
+- **AWS cloud target:** S3 for the Parquet lake, EC2 + Docker for the app, IAM for least-privilege access, CloudWatch for logs and monitoring, and optional ECR for images (see [6.1](#61-aws-cloud-architecture)).
 
 ---
 
@@ -41,6 +51,7 @@ This project addresses each of these: contract-validated ingestion, a four-zone 
 |---|---|
 | **Ingestion & data contracts** | Python 3.11, Pandera, PyArrow / Snappy Parquet |
 | **Data lake & warehouse** | Local filesystem / AWS S3, DuckDB (local/CI), Snowflake (cloud target) |
+| **Cloud (AWS)** | EC2, S3, IAM, CloudWatch, ECR (optional) |
 | **Modeling & data quality** | dbt (`dbt-core`, `dbt-duckdb`), SCD Type 2, Write–Audit–Publish |
 | **Orchestration** | Apache Airflow 3.0.x (6 DAGs) |
 | **AI, vector search & security** | ChromaDB (MMR), OpenAI API (optional) with a deterministic $0 local fallback, SQLGlot, SimHash |
@@ -80,6 +91,26 @@ Related: [docs/data-engineering.md](docs/data-engineering.md), [examples/sample-
 - **Load idempotency:** `meta.file_load_manifest` stores the SHA-256 of every ingested file, so a file is never loaded twice, even after Snowflake's 64-day `COPY INTO` history expires.
 
 Related: [docs/data-warehouse.md](docs/data-warehouse.md).
+
+### 6.1 AWS Cloud Architecture
+
+The same code that runs locally is designed to deploy on AWS with a small set of services:
+
+| AWS service | Purpose |
+|---|---|
+| **EC2** | Hosts the application and Docker services (FastAPI, Streamlit, Airflow) |
+| **S3** | Cloud data lake and Parquet storage (`raw/`, `validated/`, `quarantine/`, `curated/`) |
+| **IAM** | Secure, least-privilege permissions for services and roles |
+| **CloudWatch** | Logs and monitoring |
+| **ECR** | Stores Docker images (optional at first) |
+
+How they fit together:
+
+- **Storage:** the four lake zones map to S3 prefixes, and Snowflake loads from them with `meta.file_load_manifest` preventing double loads.
+- **Compute:** Docker Compose services run on a single EC2 instance, a low-cost starting point that can later move to managed services.
+- **Access control:** IAM roles mirror the warehouse roles (`ROLE_INGEST`, `ROLE_TRANSFORM`, `ROLE_AI_READONLY`), so the AI layer only gets read-only access.
+- **Observability:** application and pipeline logs go to CloudWatch, alongside the in-warehouse audit tables (`meta.pipeline_runs`, `meta.sql_audit_log`, `meta.ai_cost_log`).
+- **Images:** ECR is optional early on; images can be built on the instance first and pushed to ECR once deployments become repeatable.
 
 ---
 
@@ -241,7 +272,7 @@ Related: [docs/local-setup-overview.md](docs/local-setup-overview.md).
 
 - **Browser-side timing not measured.** Headless Chromium profiling timed out before the page mounted. Server-side Streamlit `AppTest` and FastAPI numbers are verified; client-side rendering and map-tile load times are not.
 - **Small synthetic scale.** Benchmarks come from a single-node demo (990 orders, 120 restaurants, 246 reviews), not production-scale data.
-- **Cloud and live-LLM paths not run end to end.** Snowflake, S3 and OpenAI code paths are implemented and unit-tested, but full end-to-end verification was done on the local $0 stack.
+- **Cloud and live-LLM paths not run end to end.** Snowflake, S3 and OpenAI code paths are implemented and unit-tested, but full end-to-end verification was done on the local $0 stack. The AWS layout in section 6.1 describes the deployment target.
 
 Related: [docs/limitations.md](docs/limitations.md).
 
