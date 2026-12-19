@@ -98,7 +98,7 @@ The same code that runs locally is deployed and tested on AWS using five service
 
 ![AWS Architecture](architecture/aws-architecture.png)
 
-*Source: [aws-architecture.svg](architecture/aws-architecture.svg)*
+*Source: [aws-architecture.png](architecture/aws-architecture.png)*
 
 | AWS service | Purpose |
 |---|---|
